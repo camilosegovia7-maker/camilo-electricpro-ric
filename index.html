@@ -514,18 +514,8 @@ de la instalación y la normativa aplicable.
 
 <canvas id="lienzo" width="900" height="520"></canvas>
 
-<div class="actions">
-<button onclick="limpiarPlano()">Limpiar</button>
-<button onclick="descargarPlano()">Guardar plano PNG</button>
-<button class="gold" onclick="window.print()">Imprimir / PDF</button>
-</div>
-
 <div id="contenidoPlanos"></div>
-
-<small>
-El editor y las herramientas de planos se completan mediante
-el módulo correspondiente.
-</small>
+<p class="muted">Editor CAD 2D: herramientas vectoriales, capas, zoom, guardado local y exportación.</p>
 </div>
 </section>
 
@@ -695,6 +685,7 @@ const modulosElectricPro = [
   {nombre:"Proyectos", archivo:"proyectos.js"},
   {nombre:"Automatismos", archivo:"automatismos.js"},
   {nombre:"Motores", archivo:"motores.js"},
+  {nombre:"CAD", archivo:"cad.js"},
   {nombre:"Exportación", archivo:"exportar.js"},
   {nombre:"Aplicación", archivo:"app.js"}
 ];
