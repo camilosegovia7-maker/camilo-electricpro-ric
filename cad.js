@@ -53,7 +53,7 @@
     layer.onchange=()=>{state.layer=layer.value;};
     $("cadColor").onchange=()=>{if(state.selected!==null){state.items[state.selected].color=$("cadColor").value;render();}};
     canvas.addEventListener("pointerdown",down); canvas.addEventListener("pointermove",move);
-    canvas.addEventListener("pointerup",up); canvas.addEventListener("pointercancel",up);
+    canvas.addEventListener("pointerup",up); canvas.addEventListener("pointercancel",up); canvas.addEventListener("dblclick",finishPolyline); document.addEventListener("keydown",e=>{if(e.key==="Escape")finishPolyline();});
     canvas.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY<0?1.12:.89);},{passive:false});
     window.addEventListener("resize",resize);
     resize(); render(); setTool("select");
@@ -70,6 +70,7 @@
   function hit(p){const q=world(p);for(let i=state.items.length-1;i>=0;i--){const b=bounds(state.items[i]);if(q.x>=b.x-8&&q.x<=b.x+b.w+8&&q.y>=b.y-8&&q.y<=b.y+b.h+8)return i;}return null;}
   function down(e){canvas.setPointerCapture(e.pointerId);const p=point(e),q=world(p);state.pointer=p;state.start=q;if(state.tool==="select"){state.selected=hit(p);if(state.selected!==null)state.dragOffset={x:q.x-bounds(state.items[state.selected]).x,y:q.y-bounds(state.items[state.selected]).y};}else if(state.tool==="pan"){state.panOrigin={x:state.ox,y:state.oy};}else if(state.tool==="line")state.drawing={type:"line",x1:q.x,y1:q.y,x2:q.x,y2:q.y,color:$("cadColor").value,layer:state.layer};else if(state.tool==="rect")state.drawing={type:"rect",x:q.x,y:q.y,w:0,h:0,color:$("cadColor").value,layer:state.layer};else if(state.tool==="circle")state.drawing={type:"circle",x:q.x,y:q.y,r:0,color:$("cadColor").value,layer:state.layer};else if(state.tool==="polyline"){if(!state.drawing)state.drawing={type:"polyline",points:[q],color:$("cadColor").value,layer:state.layer};else state.drawing.points.push(q);}else if(state.tool==="text")insertTextAt(q);render();}
   function move(e){if(!state.pointer)return;const p=point(e),q=world(p);if(state.tool==="pan"){state.ox=state.panOrigin.x+(p.x-state.pointer.x);state.oy=state.panOrigin.y+(p.y-state.pointer.y);}else if(state.tool==="select"&&state.selected!==null&&e.buttons){const it=state.items[state.selected];const dx=q.x-state.start.x,dy=q.y-state.start.y;translate(it,dx,dy);state.start=q;}else if(state.drawing){if(state.drawing.type==="line"){state.drawing.x2=q.x;state.drawing.y2=q.y;}if(state.drawing.type==="rect"){state.drawing.w=q.x-state.drawing.x;state.drawing.h=q.y-state.drawing.y;}if(state.drawing.type==="circle")state.drawing.r=Math.hypot(q.x-state.drawing.x,q.y-state.drawing.y);}render();}
+  function finishPolyline(){if(state.drawing&&state.drawing.type==="polyline"){if(state.drawing.points.length>1)state.items.push(state.drawing);state.drawing=null;render();}}
   function up(){state.pointer=null;if(state.drawing&&state.drawing.type!=="polyline"){if(state.drawing.type!=="circle"||state.drawing.r>1)state.items.push(state.drawing);state.drawing=null;}render();}
   function translate(it,dx,dy){if(it.type==="line"){it.x1+=dx;it.x2+=dx;it.y1+=dy;it.y2+=dy;}else if(it.type==="polyline")it.points.forEach(p=>{p.x+=dx;p.y+=dy;});else{it.x+=dx;it.y+=dy;}}
   function insertText(){const v=$("cadText").value.trim();if(v)insertTextAt({x:40-state.ox/state.scale,y:60-state.oy/state.scale},v);}
