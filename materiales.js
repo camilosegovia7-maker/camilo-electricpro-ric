@@ -232,19 +232,28 @@
     const lista = listaActual();
     if (!lista) return false;
 
-    const anterior = lista.materiales.length;
+    const materialesAnteriores = lista.materiales;
+    const fechaAnterior = lista.fechaActualizacion;
 
     lista.materiales = lista.materiales.filter(
       material => material.id !== materialId
     );
 
-    if (anterior === lista.materiales.length) return false;
+    if (materialesAnteriores.length === lista.materiales.length) {
+      return false;
+    }
 
     lista.fechaActualizacion = new Date().toISOString();
 
-    guardar();
-    renderizar();
+    // Si el almacenamiento falla, conservar en memoria el mismo estado
+    // que permanece persistido: no confirmar una eliminación incompleta.
+    if (!guardar()) {
+      lista.materiales = materialesAnteriores;
+      lista.fechaActualizacion = fechaAnterior;
+      return false;
+    }
 
+    renderizar();
     return true;
   }
 
